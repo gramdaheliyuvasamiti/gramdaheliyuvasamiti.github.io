@@ -494,6 +494,8 @@ function renderAll() {
 
   renderMembers();
 
+  renderPendingPayments();
+
   renderExpenses();
 
   renderDonations();
@@ -694,6 +696,96 @@ function renderMembers() {
 
   }  renderMemberFinancialSummary();
 
+}
+
+
+// ==========================================
+// PAYMENT PENDING LIST
+// ==========================================
+
+function renderPendingPayments() {
+  const el = $('pendingPaymentList');
+  if (!el) return;
+
+  const x = currentYear();
+  const members = x.members || [];
+
+  // Pending list mein sirf selected year ke current month tak ke
+  // months include honge; aage ke future months count nahi honge.
+  const today = new Date();
+  const currentCalendarYear = today.getFullYear();
+  const currentMonth = `${MONTHS[today.getMonth()]}-${currentCalendarYear}`;
+  const selectedYear = Number(getYear());
+
+  // Supabase months array may contain only months with existing entries.
+  // Always add the current month for the current year so unpaid members
+  // are still listed even when nobody has a payment record for that month.
+  const availableMonths = [...new Set([
+    ...(x.months || []),
+    ...(selectedYear === currentCalendarYear ? [currentMonth] : [])
+  ])];
+
+  const months = availableMonths
+    .filter(month => {
+      const [monthName, yearText] = String(month).split('-');
+      const monthYear = Number(yearText);
+      if (!MONTHS.includes(monthName) || !monthYear) return false;
+
+      if (selectedYear < currentCalendarYear) return monthYear === selectedYear;
+      if (selectedYear > currentCalendarYear) return false;
+
+      return monthYear === selectedYear && monthSort(month) <= monthSort(currentMonth);
+    })
+    .sort((a, b) => monthSort(a) - monthSort(b));
+
+  const paidStatuses = new Set(['advance', 'late', 'on_join', 'paid', 'on_time']);
+  const leftStatuses = new Set(['left', 'left_committee']);
+
+  const pending = members.map(member => {
+    const memberStatus = String(member.status || member.memberStatus || '').toLowerCase();
+    const hasLeftRecord = Object.values(member.payments || {}).some(payment =>
+      leftStatuses.has(String(payment?.status || '').toLowerCase())
+    );
+    if (leftStatuses.has(memberStatus) || hasLeftRecord) return null;
+
+    const pendingMonths = months.filter(month => {
+      const payment = member.payments?.[month];
+      const status = String(payment?.status || '').toLowerCase();
+      if (leftStatuses.has(status) || paidStatuses.has(status)) return false;
+      if (status === 'unpaid') return true;
+
+      // A blank/zero-value entry is not a completed payment.
+      // Count it as pending until a paid status or a positive amount exists.
+      const amount = Number(payment?.amount) || 0;
+      return !payment || (!status && amount <= 0);
+    });
+
+    return pendingMonths.length ? { member, pendingMonths } : null;
+  }).filter(Boolean);
+
+  el.innerHTML = pending.length ? `
+    <div class="pending-summary">
+      <strong>${pending.length}</strong>
+      <span>Pending Members · ${esc(getYear())} · Till ${esc(currentMonth)}</span>
+    </div>
+    <div class="pending-list-grid">
+      ${pending.map(({ member, pendingMonths }, index) => `
+        <article class="pending-member-card">
+          <div class="pending-member-top">
+            <span class="pending-member-number">${index + 1}</span>
+            <div class="pending-member-identity">
+              <strong>${esc(member.name || '—')}</strong>
+              <small>${esc(member.id || '')}</small>
+            </div>
+            <span class="pending-month-count">${pendingMonths.length} ${pendingMonths.length === 1 ? 'Month' : 'Months'}</span>
+          </div>
+          <div class="pending-months">
+            ${pendingMonths.map(month => `<span>${esc(month)}</span>`).join('')}
+          </div>
+        </article>
+      `).join('')}
+    </div>
+  ` : `<p class="muted-cell pending-empty">इस अवधि में कोई pending payment नहीं है। (Till ${esc(currentMonth)})</p>`;
 }
 
 
