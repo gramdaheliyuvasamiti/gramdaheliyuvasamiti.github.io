@@ -2269,15 +2269,7 @@ body > footer {
     padding: 5px 6px;
   }
 }
-/* REMOVE ALL STAMPS AND SIGNATURES */
-
-.section-approval-slot,
-.section-approval,
-.bill-view-approval,
-.bill-view-signer,
-.bill-view-stamp {
-  display: none !important;
-}
+/* Approval, stamp and signature elements remain visible. */
 
 /* PRINT ONLY THE OPENED VIEW BILL */
 
@@ -2310,13 +2302,7 @@ body > footer {
     overflow: visible !important;
   }
 
-  body.bill-view-printing .bill-view-approval,
-  body.bill-view-printing .bill-view-signer,
-  body.bill-view-printing .bill-view-stamp,
-  body.bill-view-printing .section-approval-slot,
-  body.bill-view-printing .section-approval {
-    display: none !important;
-  }
+  /* Keep bill approval, stamp and signer visible in the printed bill. */
 
   body.bill-view-printing .bill-view-paper {
     width: 100% !important;
