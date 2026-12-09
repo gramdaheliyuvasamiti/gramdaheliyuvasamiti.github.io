@@ -83,6 +83,7 @@
 
     <nav class="tabs no-print" aria-label="Payment details sections">
       <button class="tab active" data-tab="members" type="button">Monthly Member Collection</button>
+      <button class="tab" data-tab="pending" type="button">Payment Pending List</button>
       <button class="tab" data-tab="expenses" type="button">Expense Details</button>
       <button class="tab" data-tab="donations" type="button">Donation Details</button>
       <button class="tab" data-tab="rent" type="button">Rent Collection</button>
@@ -117,6 +118,18 @@
 
       <div id="memberFinancialSummary"></div>
       <div class="section-approval-slot" data-approval-for="members"></div>
+    </section>
+
+    <!-- PAYMENT PENDING -->
+    <section class="tab-panel" id="tab-pending" hidden>
+      <div class="section-title">
+        <div>
+          <h3>Payment Pending</h3>
+          <p>सिर्फ current month तक जिन सदस्यों का भुगतान बाकी है</p>
+        </div>
+      </div>
+      <div id="pendingPaymentList" class="pending-payment-list"
+        aria-live="polite"></div>
     </section>
 
     <!-- EXPENSE DETAILS -->
@@ -303,7 +316,7 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>
 
-<script src="payment-details.js?v=20261123-3"></script>
+<script src="payment-details.js?v=20261207-1"></script>
 
 </body>
 </html>
